@@ -31,11 +31,11 @@ export function ArenaTimelineGraph({
   const scrubberId = useId();
   const curve = useMemo(() => buildArenaCurvePoints(0.5), []);
 
-  // Compact viewBox coordinate space (sleek proportions without vertical bloat)
-  const svgWidth = 1000;
-  const svgHeight = 72;
-  const padTop = 4;
-  const padBottom = 4;
+  // Balanced coordinate space (not horizontally over-stretched, comfortably tall slope curves)
+  const svgWidth = 680;
+  const svgHeight = 84;
+  const padTop = 5;
+  const padBottom = 5;
   const plotH = svgHeight - padTop - padBottom;
 
   const toX = (sec: number): number =>
@@ -150,9 +150,10 @@ export function ArenaTimelineGraph({
         </div>
       </div>
 
-      {/* Sleek 60px Degradation Ramp Plot + Crisp Non-Stretched Axis Labels */}
-      <div className="mt-1.5 rounded-lg border border-white/[0.06] bg-[#09090B] px-2.5 py-1">
-        <div className="relative h-[60px] w-full">
+      {/* Centered Proportioned Graph Inside Full-Width Card Border */}
+      <div className="mt-1.5 rounded-lg border border-white/[0.06] bg-[#09090B] px-3 py-1.5">
+        <div className="mx-auto w-full max-w-[680px]">
+          <div className="relative h-[84px] w-full">
           <svg
             role="img"
             preserveAspectRatio="none"
@@ -226,13 +227,14 @@ export function ArenaTimelineGraph({
           </div>
         </div>
 
-        {/* Crisp Non-Stretched Phase Axis Ticks */}
-        <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-zinc-500 tabular-nums">
-          <span>0s · 5G</span>
-          <span>10s · Auto-Degrading Ramp</span>
-          <span>25s · Blackout</span>
-          <span>40s · Recovery</span>
-          <span>50s</span>
+          {/* Crisp Non-Stretched Phase Axis Ticks */}
+          <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-zinc-500 tabular-nums">
+            <span>0s · 5G</span>
+            <span>10s · Auto-Degrading Ramp</span>
+            <span>25s · Blackout</span>
+            <span>40s · Recovery</span>
+            <span>50s</span>
+          </div>
         </div>
 
         <div className="mt-1 flex items-center gap-2.5">
