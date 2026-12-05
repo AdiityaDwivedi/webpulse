@@ -1,0 +1,282 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --wp-bg-canvas: #09090b;
+  --wp-bg-surface: #111114;
+  --wp-bg-elevated: #18181c;
+  --wp-border-hairline: rgba(255, 255, 255, 0.08);
+  --wp-text-primary: #fafafa;
+  --wp-text-muted: #a1a1aa;
+  --wp-accent: #fafafa;
+  --wp-focus-ring: #fafafa;
+  --wp-scrollbar-track: #09090b;
+  --wp-scrollbar-thumb: #27272a;
+  accent-color: var(--wp-accent);
+  scrollbar-color: var(--wp-scrollbar-thumb) var(--wp-scrollbar-track);
+}
+
+html,
+body {
+  background-color: var(--wp-bg-canvas);
+  color: var(--wp-text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  min-block-size: 100%;
+  overflow-x: clip;
+  scroll-padding-top: 4.5rem;
+}
+
+/* Guarantee tabular numeric alignment across all monospace/metric readouts */
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible high-contrast focus ring across interactive controls */
+:where(a:any-link, button, input, textarea, select, [tabindex], summary):focus-visible {
+  outline: 2px solid var(--wp-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Skip link utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 60;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background-color: #fafafa;
+  color: #09090b;
+  font-weight: 600;
+}
+
+/* Prevent accidental zoom on coarse mobile pointers */
+input,
+textarea,
+select {
+  font: inherit;
+  font-size: max(1rem, 0.875rem);
+}
+
+/* Scrollbar fallback */
+@supports not (scrollbar-color: auto) {
+  :root::-webkit-scrollbar,
+  .wp-scroller::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  :root::-webkit-scrollbar-track,
+  .wp-scroller::-webkit-scrollbar-track {
+    background: var(--wp-scrollbar-track);
+  }
+
+  :root::-webkit-scrollbar-thumb,
+  .wp-scroller::-webkit-scrollbar-thumb {
+    background: var(--wp-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+}
+
+/* Container-responsive table layout for side-by-side benchmark metrics */
+.benchmark-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.benchmark-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.benchmark-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+@container (width < 580px) {
+  .benchmark-table,
+  .benchmark-table thead,
+  .benchmark-table tbody,
+  .benchmark-table tr,
+  .benchmark-table th,
+  .benchmark-table td {
+    display: block;
+  }
+
+  .benchmark-table thead {
+    display: none;
+  }
+
+  .benchmark-table tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    background-color: #111114;
+  }
+
+  .benchmark-table tbody th {
+    padding-block: 0.25rem 0.375rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-block-end: 0.25rem;
+  }
+
+  .benchmark-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.25rem;
+    gap: 0.75rem;
+  }
+
+  .benchmark-table td::before {
+    content: attr(data-label) ": ";
+    font-size: 0.75rem;
+    color: #a1a1aa;
+    font-weight: 500;
+  }
+}
+
+@media (forced-colors: active) {
+  .wp-surface {
+    border: 1px solid CanvasText;
+  }
+}
+
+@supports not (accent-color: auto) {
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: #27272a;
+    border-radius: 9999px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: #fafafa;
+  }
+  progress {
+    -webkit-appearance: none;
+    appearance: none;
+    background: #27272a;
+    border-radius: 9999px;
+  }
+  progress::-webkit-progress-value {
+    background-color: #fafafa;
+  }
+}
+
+@keyframes wp-eq-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.wp-eq-bar {
+  transform-origin: bottom center;
+  animation: wp-eq-pulse 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-eq-bar {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+}
+
+/* Active route underline via aria-current="page" (non-color indicator + forced-colors safe) */
+.wp-nav-link {
+  position: relative;
+}
+
+.wp-nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.625rem 0;
+  border-block-end: 2px solid #fafafa;
+  border-radius: 9999px;
+}
+
+@media (forced-colors: active) {
+  .wp-nav-link[aria-current="page"]::after {
+    border-block-end-color: Highlight;
+  }
+}
+
+/* Modal dialog scroll containment and backdrop blur */
+dialog.wp-arena-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.wp-arena-dialog::backdrop {
+  background-color: rgba(9, 9, 11, 0.78);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Native <details> disclosure marker & smooth expand/collapse */
+details.wp-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details.wp-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.wp-disclosure > summary .wp-disclosure-chevron {
+  transform: rotate(-90deg);
+}
+
+details.wp-disclosure[open] > summary .wp-disclosure-chevron {
+  transform: rotate(0deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.wp-disclosure > summary .wp-disclosure-chevron {
+    transition: transform 0.18s ease-out;
+  }
+
+  details.wp-disclosure::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+    transition: block-size 0.24s ease-out, content-visibility 0.24s ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  details.wp-disclosure:not([open])::details-content {
+    block-size: 0;
+  }
+}

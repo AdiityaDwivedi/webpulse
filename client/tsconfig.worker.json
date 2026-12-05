@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "WebWorker"]
+  },
+  "include": [
+    "src/sw.ts",
+    "src/workers/**/*.worker.ts",
+    "src/workers/searchEngine.ts",
+    "src/network/db.ts",
+    "src/network/contracts.ts"
+  ]
+}
