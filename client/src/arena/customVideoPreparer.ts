@@ -652,3 +652,89 @@ export async function prepareCustomVideoFile(
     },
   };
 }
+
+/**
+ * Local offline-safe adaptive video fallback if the default manifest endpoint is unreachable.
+ */
+export function createClientFallbackArenaVideoSource(): PreparedArenaVideo {
+  const durationSec = 67.4;
+  const chunkDurationSec = ARENA_CHUNK_DURATION_SEC;
+  const totalChunks = Math.ceil(durationSec / chunkDurationSec);
+  const wav = buildMonoWavBytes({ sampleRate: 8_000, durationSec: chunkDurationSec });
+  const waveformPeaks = extractWavWaveformPeaks(wav, 24);
+
+  const getCaptionForSeq = (seq: number): string => {
+    const safe = Math.max(0, Math.min(totalChunks - 1, seq));
+    const startSec = safe * chunkDurationSec;
+    const endSec = Math.min(durationSec, (safe + 1) * chunkDurationSec);
+    return `[${formatClockRange(startSec, endSec)}] Adaptive fallback segment #${safe + 1}`;
+  };
+
+  return {
+    sourceType: 'default',
+    id: '216022-tiny-fallback',
+    title: '216022_tiny.mp4 — Local Adaptive Fallback (67.4s)',
+    durationSec,
+    chunkDurationSec,
+    totalChunks,
+    originalObjectUrl: null,
+    fileSizeBytes: null,
+    hasAudioTrack: false,
+    tierSummary: {
+      HD_1080P: {
+        label: '720p HD (~3.5 Mbps)',
+        bitrateKbps: 3500,
+        approxChunkBytes: 890_000,
+      },
+      SD_360P: {
+        label: '360p SD (~560 kbps)',
+        bitrateKbps: 560,
+        approxChunkBytes: 138_000,
+      },
+      LOW_144P: {
+        label: '144p Low Saver (~110 kbps)',
+        bitrateKbps: 110,
+        approxChunkBytes: 28_000,
+      },
+      AUDIO_CAPTIONS: {
+        label: '144p Low Saver (~110 kbps)',
+        bitrateKbps: 110,
+        approxChunkBytes: 28_000,
+      },
+    },
+    getCaptionForSeq,
+    async fetchChunkPayload(tier: ArenaVideoTier, seq: number): Promise<DecodedArenaChunk> {
+      const safeSeq = Math.max(0, Math.min(totalChunks - 1, seq));
+      const startSec = safeSeq * chunkDurationSec;
+      const endSec = Math.min(durationSec, (safeSeq + 1) * chunkDurationSec);
+      const resolution =
+        tier === 'HD_1080P' ? '1280x720' : tier === 'SD_360P' ? '480x270' : '224x126';
+      const bitrateKbps = tier === 'HD_1080P' ? 3500 : tier === 'SD_360P' ? 560 : 110;
+      const byteLength =
+        tier === 'HD_1080P' ? 890_000 : tier === 'SD_360P' ? 138_000 : 28_000;
+      const tierTag = tier === 'HD_1080P' ? '720p HD' : tier === 'SD_360P' ? '360p SD' : '144p LOW';
+      const accent = tier === 'HD_1080P' ? '#22d3ee' : tier === 'SD_360P' ? '#fbbf24' : '#34d399';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#09090b"/><stop offset="100%" stop-color="#18181b"/></linearGradient></defs><rect width="640" height="360" fill="url(#bg)"/><path d="M0 280 Q160 ${240 - (safeSeq % 4) * 10} 320 265 T640 250 L640 360 L0 360 Z" fill="${accent}" fill-opacity="0.16"/><rect x="24" y="24" width="136" height="28" rx="6" fill="#09090b" stroke="${accent}" stroke-opacity="0.6"/><text x="92" y="43" text-anchor="middle" fill="#fafafa" font-family="monospace" font-size="13">${tierTag}</text><text x="320" y="182" text-anchor="middle" fill="#fafafa" font-family="monospace" font-size="24">Segment ${safeSeq + 1}/${totalChunks}</text><text x="320" y="212" text-anchor="middle" fill="#a1a1aa" font-family="monospace" font-size="14">${formatClockRange(startSec, endSec)} · ${bitrateKbps} kbps</text></svg>`;
+      const imageUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      return {
+        seq: safeSeq,
+        startSec,
+        endSec,
+        tier,
+        caption: getCaptionForSeq(safeSeq),
+        milepostKm: Number((safeSeq * 0.08 + 12.4).toFixed(2)),
+        bitrateKbps,
+        resolution,
+        byteLength,
+        imageUrl,
+        audioUrl: null,
+        webmInit: null,
+        webmCluster: null,
+        mimeCodec: null,
+        waveformPeaks,
+        dispose: () => {},
+      };
+    },
+    dispose(): void {},
+  };
+}

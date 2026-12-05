@@ -457,8 +457,8 @@ export function ArenaVideoPane({
         )}
       </div>
 
-      {/* Synchronized Video Viewport — Proportioned cleanly with tall graph above the fold on 1440x900 */}
-      <div className="relative aspect-video max-h-[234px] w-full overflow-hidden rounded-xl border border-white/[0.08] bg-black">
+      {/* Synchronized Video Viewport — Proportioned cleanly with sleek graph above the fold */}
+      <div className="relative aspect-video max-h-[268px] w-full overflow-hidden rounded-xl border border-white/[0.08] bg-black">
         {mseEnabled ? (
           <>
             {!hasMseFrame && activeVisualUrl && (

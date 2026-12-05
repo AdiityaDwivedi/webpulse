@@ -16,6 +16,14 @@ export interface CreateAppOptions {
   db?: WebPulseDb;
 }
 
+const NON_DB_ROUTE_PREFIXES = ['/api/ping', '/api/health', '/api/arena/'] as const;
+
+function requiresDatabase(path: string): boolean {
+  return !NON_DB_ROUTE_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(prefix),
+  );
+}
+
 /**
  * Builds the configured WebPulse Hono application with decompression,
  * Lite DTO transformation/compression, transactional idempotency, and API routes.
@@ -59,8 +67,25 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   );
 
   app.use('/api/*', async (c, next) => {
-    const resolvedDb = options.db ?? getDb();
-    c.set('db', resolvedDb);
+    if (!requiresDatabase(c.req.path)) {
+      await next();
+      return;
+    }
+
+    if (options.db) {
+      c.set('db', options.db);
+      await next();
+      return;
+    }
+
+    if (!process.env.DATABASE_URL) {
+      return c.json(
+        { error: 'Database unavailable: DATABASE_URL is not configured.' },
+        503,
+      );
+    }
+
+    c.set('db', getDb());
     await next();
   });
 

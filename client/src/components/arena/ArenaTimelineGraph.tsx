@@ -31,11 +31,11 @@ export function ArenaTimelineGraph({
   const scrubberId = useId();
   const curve = useMemo(() => buildArenaCurvePoints(0.5), []);
 
-  // Coordinate space scaled smoothly edge-to-edge with preserveAspectRatio="none"
+  // Compact viewBox coordinate space (sleek proportions without vertical bloat)
   const svgWidth = 1000;
-  const svgHeight = 112;
-  const padTop = 8;
-  const padBottom = 8;
+  const svgHeight = 72;
+  const padTop = 4;
+  const padBottom = 4;
   const plotH = svgHeight - padTop - padBottom;
 
   const toX = (sec: number): number =>
@@ -93,7 +93,7 @@ export function ArenaTimelineGraph({
   return (
     <section
       aria-label="Synchronized 50-second network journey timeline"
-      className="wp-surface rounded-xl border border-white/[0.08] bg-[#111114] px-3.5 py-2.5"
+      className="wp-surface rounded-xl border border-white/[0.08] bg-[#111114] px-3 py-2"
     >
       {/* Top Status, Legend & Live Numeric Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -150,9 +150,9 @@ export function ArenaTimelineGraph({
         </div>
       </div>
 
-      {/* Edge-to-Edge Tall Degradation Ramp Plot + Clean Non-Stretched Axis Labels */}
-      <div className="mt-2 rounded-lg border border-white/[0.06] bg-[#09090B] px-3 py-1.5">
-        <div className="relative h-24 w-full">
+      {/* Sleek 60px Degradation Ramp Plot + Crisp Non-Stretched Axis Labels */}
+      <div className="mt-1.5 rounded-lg border border-white/[0.06] bg-[#09090B] px-2.5 py-1">
+        <div className="relative h-[60px] w-full">
           <svg
             role="img"
             preserveAspectRatio="none"
@@ -235,7 +235,7 @@ export function ArenaTimelineGraph({
           <span>50s</span>
         </div>
 
-        <div className="mt-1.5 flex items-center gap-3">
+        <div className="mt-1 flex items-center gap-2.5">
           <label
             htmlFor={scrubberId}
             className="whitespace-nowrap font-mono text-[10px] tracking-wider text-zinc-500 uppercase"

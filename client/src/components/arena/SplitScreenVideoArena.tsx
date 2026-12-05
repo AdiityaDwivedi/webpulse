@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type DragEvent } from 'react';
 import { ArenaSimulationEngine, type ArenaEngineSnapshot } from '../../arena/arenaRunner';
 import {
+  createClientFallbackArenaVideoSource,
   createDefaultArenaVideoSource,
   prepareCustomVideoFile,
   type CustomVideoPrepProgress,
@@ -136,8 +137,17 @@ export function SplitScreenVideoArena({ onSnapshotChange }: SplitScreenVideoAren
         prev.dispose();
       }
     } catch (err) {
+      const fallback = createClientFallbackArenaVideoSource();
+      const prev = videoSourceRef.current;
+      videoSourceRef.current = fallback;
+      setVideoSource(fallback);
+      if (prev && prev !== fallback) {
+        prev.dispose();
+      }
       setSourceError(
-        err instanceof Error ? err.message : 'Unable to load demo video stream',
+        err instanceof Error
+          ? `${err.message} — using local fallback stream`
+          : 'Demo manifest unavailable — using local fallback stream',
       );
     }
   }, []);
@@ -329,7 +339,7 @@ export function SplitScreenVideoArena({ onSnapshotChange }: SplitScreenVideoAren
 
         {/* Collapsible Source & Custom Upload Drawer keeps entire Video Arena above the fold */}
         <details
-          open={sourceDrawerOpen || isPreparingUpload || sourceError !== null}
+          open={sourceDrawerOpen || isPreparingUpload}
           onToggle={(e) => setSourceDrawerOpen(e.currentTarget.open)}
           className="wp-disclosure mt-2 rounded-lg border border-white/[0.06] bg-[#09090B]/70 px-3 py-1.5"
         >

@@ -630,4 +630,29 @@ describe('WebPulse Hono API & Middleware Integration', () => {
     expect(meta.tier).toBe('LOW_144P');
     expect(meta.caption.length).toBeGreaterThan(10);
   }, 15_000);
+
+  it('serves /api/ping, /api/health, and /api/arena/* even when DATABASE_URL is unset', async () => {
+    const prevDatabaseUrl = process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL;
+    try {
+      const noDbApp = createApp();
+      const [pingRes, healthRes, manifestRes, chunkRes, notesRes] = await Promise.all([
+        noDbApp.request('/api/ping'),
+        noDbApp.request('/api/health'),
+        noDbApp.request('/api/arena/video/default/manifest?v=wpm2'),
+        noDbApp.request('/api/arena/video/default/chunk?tier=low&seq=0&v=wpm2'),
+        noDbApp.request('/api/notes?limit=10'),
+      ]);
+
+      expect(pingRes.status).toBe(200);
+      expect(healthRes.status).toBe(200);
+      expect(manifestRes.status).toBe(200);
+      expect(chunkRes.status).toBe(200);
+      expect(notesRes.status).toBe(503);
+    } finally {
+      if (prevDatabaseUrl !== undefined) {
+        process.env.DATABASE_URL = prevDatabaseUrl;
+      }
+    }
+  });
 });
