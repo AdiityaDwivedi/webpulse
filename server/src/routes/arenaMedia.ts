@@ -372,7 +372,15 @@ const chunkResponseCache = new Map<
   { data: Buffer; tierLabel: ArenaVideoTier; bitrateKbps: number }
 >();
 
-function buildArenaChunk(seq: number, queryTier: ArenaQueryTier): {
+export function hasRealDemoAssets(): boolean {
+  return (
+    getDemoTierIndex('hd') !== null &&
+    getDemoTierIndex('sd') !== null &&
+    getDemoTierIndex('low') !== null
+  );
+}
+
+export function buildArenaChunk(seq: number, queryTier: ArenaQueryTier): {
   data: Buffer;
   tierLabel: ArenaVideoTier;
   bitrateKbps: number;
@@ -459,6 +467,7 @@ function parseArenaSeq(rawSeq?: string): number {
 arenaMediaRoutes.get('/arena/video/default/manifest', (c) => {
   const manifest = buildArenaDefaultManifest();
   c.header('Cache-Control', 'no-store');
+  c.header('X-Arena-Asset-Mode', hasRealDemoAssets() ? 'webm' : 'synthetic');
   return c.json(manifest);
 });
 

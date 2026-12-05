@@ -61,23 +61,78 @@ function formatClockRange(startSec: number, endSec: number): string {
   return `${fmt(startSec)}-${fmt(endSec)}`;
 }
 
+async function fetchStaticDemoManifest(): Promise<ArenaVideoManifest | null> {
+  try {
+    const res = await globalThis.fetch('/demo/manifest.json', { cache: 'no-store' });
+    if (!res.ok) {
+      return null;
+    }
+    const contentType = res.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json') && !contentType.includes('json')) {
+      return null;
+    }
+    const candidate = (await res.json()) as Partial<ArenaVideoManifest> | null;
+    if (
+      !candidate ||
+      !Array.isArray(candidate.tiers) ||
+      !Array.isArray(candidate.captions)
+    ) {
+      return null;
+    }
+    return candidate as ArenaVideoManifest;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Wraps the server pre-split demo video (`216022_tiny.mp4` transcoded to 3 adaptive WebM tiers).
+ * Wraps the server pre-split demo video (`216022_tiny.mp4` transcoded to 3 adaptive WebM tiers),
+ * falling back to pre-built static CDN chunks (`/demo/*`) when hosted serverless without local WebM assets.
  */
 export async function createDefaultArenaVideoSource(
   manifestOverride?: ArenaVideoManifest,
 ): Promise<PreparedArenaVideo> {
   let manifest = manifestOverride;
+  let useStaticCdnChunks = false;
+
   if (!manifest) {
-    const res = await globalThis.fetch(
-      resolveApiUrl('/api/arena/video/default/manifest?v=wpm2'),
-      {
-      cache: 'no-store',
-    });
-    if (!res.ok) {
-      throw new Error(`Failed to load demo video manifest (${res.status})`);
+    let apiManifest: ArenaVideoManifest | null = null;
+    let apiMode: string | null = null;
+    let apiStatus = 0;
+
+    try {
+      const res = await globalThis.fetch(
+        resolveApiUrl('/api/arena/video/default/manifest?v=wpm2'),
+        {
+          cache: 'no-store',
+        },
+      );
+      apiStatus = res.status;
+      apiMode = res.headers.get('X-Arena-Asset-Mode');
+      if (res.ok) {
+        apiManifest = (await res.json()) as ArenaVideoManifest;
+      }
+    } catch {
+      apiManifest = null;
     }
-    manifest = (await res.json()) as ArenaVideoManifest;
+
+    if (apiManifest && apiMode !== 'synthetic') {
+      manifest = apiManifest;
+    } else {
+      const staticManifest = await fetchStaticDemoManifest();
+      if (staticManifest) {
+        manifest = staticManifest;
+        useStaticCdnChunks = true;
+      } else if (apiManifest) {
+        manifest = apiManifest;
+      } else {
+        throw new Error(
+          apiStatus > 0
+            ? `Failed to load demo video manifest (${apiStatus})`
+            : 'Failed to load demo video manifest',
+        );
+      }
+    }
   }
 
   const hdSpec = manifest.tiers.find((t) => t.tier === 'HD_1080P');
@@ -130,9 +185,11 @@ export async function createDefaultArenaVideoSource(
       const safeSeq = Math.max(0, Math.min(manifest!.totalChunks - 1, seq));
       const tierParam =
         tier === 'HD_1080P' ? 'hd' : tier === 'SD_360P' ? 'sd' : 'low';
-      const url = resolveApiUrl(
-        `/api/arena/video/default/chunk?tier=${tierParam}&seq=${safeSeq}&v=wpm2`,
-      );
+      const url = useStaticCdnChunks
+        ? `/demo/chunks/${tierParam}/${safeSeq}.wpm2`
+        : resolveApiUrl(
+            `/api/arena/video/default/chunk?tier=${tierParam}&seq=${safeSeq}&v=wpm2`,
+          );
       const res = await globalThis.fetch(url, { signal, cache: 'no-store' });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status} fetching video chunk ${safeSeq}`);
