@@ -9,7 +9,7 @@
     "server"
   ],
   "scripts": {
-    "dev": "concurrently -n server,client -c cyan,magenta \"npm run dev --workspace=@webpulse/server\" \"npm run dev --workspace=@webpulse/client\"",
+    "dev": "npm run build --workspace=@webpulse/shared && concurrently -n server,client -c cyan,magenta \"npm run dev --workspace=@webpulse/server\" \"npm run dev --workspace=@webpulse/client\"",
     "build": "npm run build --workspace=@webpulse/shared && npm run build --workspace=@webpulse/server && npm run build --workspace=@webpulse/client",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
